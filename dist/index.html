@@ -61,6 +61,7 @@
  <div class="form-box">
  <div class="pane" id="indicar"><h3 tabindex="-1">Faça sua indicação</h3><p>Os três campos são obrigatórios.</p><form id="ref-form" autocomplete="off">
  <label for="cpf">Seu CPF</label><input id="cpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" required data-cpf>
+ <p class="field-error" id="cpf-error" role="alert"></p>
  <label for="nome">Nome completo da pessoa indicada</label><input id="nome" maxlength="100" placeholder="Nome e sobrenome" required>
  <label for="telefone">Telefone da pessoa indicada</label><input id="telefone" type="tel" maxlength="15" placeholder="(00) 00000-0000" aria-describedby="whatsapp-hint" required>
  <small class="whatsapp-hint" id="whatsapp-hint">
@@ -68,7 +69,12 @@
   De preferência, um número com WhatsApp.
  </small>
  <p class="form-privacy">Os dados da indicação serão usados para contato comercial, conforme o <a class="inline" href="./assets/aviso-privacidade.html">aviso de privacidade</a>.</p>
- <button class="btn primary full" type="submit">Enviar indicação</button><button type="button" class="helper" id="fill-example">Usar dados de exemplo</button></form></div>
+ <p class="save-alert" id="ref-save-error" role="alert"></p>
+ <button class="btn primary full" id="send-referral" type="submit"><span class="send-spinner" aria-hidden="true" hidden></span><span>Enviar indicação</span></button>
+ <div class="example-actions">
+  <button class="helper" type="button" id="fill-example">Usar dados de exemplo</button>
+  <button class="helper" type="submit" id="simulate-save-error">Simular falha no envio</button>
+ </div></form><p class="visually-hidden" id="ref-send-status" role="status"></p></div>
  <div class="pane result" id="confirmacao" hidden><span class="result-icon"><svg class="icon"><use href="#check"/></svg></span><h3 tabindex="-1">Indicação simulada!</h3><p>O exemplo já aparece em “Minhas indicações” durante esta visita.</p><button class="btn primary full" type="button" data-open="indicar">Fazer outra indicação</button><button class="btn outline full" type="button" data-track aria-haspopup="dialog">Minhas indicações</button></div>
  </div></div></section>
 <section class="rules section" id="regulamento" aria-labelledby="rules-title"><div class="wrap two">
@@ -124,6 +130,7 @@
   <form id="lookup-form" autocomplete="off">
    <label for="lookup-cpf">Seu CPF</label>
    <input id="lookup-cpf" placeholder="000.000.000-00" inputmode="numeric" maxlength="14" data-cpf required>
+   <p class="field-error" id="lookup-cpf-error" role="alert"></p>
    <button class="btn primary full">Continuar</button>
    <button class="helper" type="button" id="lookup-example">Usar CPF de exemplo</button>
   </form>
@@ -131,9 +138,10 @@
  <div class="pane" id="codigo" hidden>
   <h3>Confirme sua identidade</h3>
   <p>Na campanha, o código será enviado ao contato já cadastrado. Para ver a prévia, use <strong>246810</strong>.</p>
-  <form id="code-form" autocomplete="off">
+  <form id="code-form" autocomplete="off" novalidate>
    <label for="code">Código de seis dígitos</label>
    <input id="code" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" placeholder="000000" required>
+   <p class="field-error" id="code-error" role="alert"></p>
    <button class="btn primary full">Consultar indicações</button>
    <button class="helper" type="button" id="back-cpf">Voltar ao CPF</button>
   </form>

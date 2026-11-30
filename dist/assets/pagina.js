@@ -69,6 +69,7 @@ addEventListener('resize', updateNav);
 highlightSection();
 
 const demoCpf = '52998224725';
+const missingCpfMessage = 'CPF não localizado na base de clientes. Confira o número e tente novamente.';
 const digits = value => value.replace(/\D/g, '');
 function cpfMask(value) {
   return digits(value).slice(0, 11).replace(/^(\d{3})(\d)/, '$1.$2')
@@ -107,8 +108,18 @@ let lastReferrer = '';
 let lookup = '';
 const trackingDialog = one('#tracking-dialog');
 const lookupCpf = one('#lookup-cpf');
+const lookupCpfError = one('#lookup-cpf-error');
+const referralForm = one('#ref-form');
+const referrerCpf = one('#cpf');
+const cpfError = one('#cpf-error');
+const saveError = one('#ref-save-error');
+const sendButton = one('#send-referral');
+const sendSpinner = sendButton.firstElementChild;
+const sendLabel = sendButton.lastElementChild;
+const sendStatus = one('#ref-send-status');
 const codeForm = one('#code-form');
 const codeInput = one('#code');
+const codeError = one('#code-error');
 
 function showPane(container, id) {
   for (const pane of container.querySelectorAll('.pane')) pane.hidden = pane.id !== id;
@@ -130,42 +141,98 @@ trackingDialog.addEventListener('close', () => {
   lookup = '';
   one('#lookup-form').reset();
   lookupCpf.setCustomValidity('');
+  clearFieldError(lookupCpf, lookupCpfError);
   codeForm.reset();
-  codeInput.setCustomValidity('');
+  clearFieldError(codeInput, codeError);
   one('#leads').replaceChildren();
 });
 one('#back-cpf').addEventListener('click', () => {
   lookup = '';
   codeForm.reset();
-  codeInput.setCustomValidity('');
+  clearFieldError(codeInput, codeError);
   showPane(trackingDialog, 'consulta');
   lookupCpf.focus();
 });
+function clearFieldError(input, error) {
+  error.textContent = '';
+  input.removeAttribute('aria-invalid');
+  input.removeAttribute('aria-describedby');
+}
+
+function showFieldError(input, error, message) {
+  error.textContent = message;
+  input.setAttribute('aria-invalid', 'true');
+  input.setAttribute('aria-describedby', error.id);
+  input.focus();
+}
+
+referrerCpf.addEventListener('input', () => clearFieldError(referrerCpf, cpfError));
+lookupCpf.addEventListener('input', () => clearFieldError(lookupCpf, lookupCpfError));
+codeInput.addEventListener('input', () => clearFieldError(codeInput, codeError));
 one('#fill-example').addEventListener('click', () => {
-  one('#cpf').value = cpfMask(demoCpf);
+  clearFieldError(referrerCpf, cpfError);
+  saveError.textContent = '';
+  referrerCpf.value = cpfMask(demoCpf);
   one('#nome').value = 'Beatriz Exemplo';
   one('#telefone').value = phoneMask('22900000042');
   all('#ref-form input').forEach(input => input.setCustomValidity(''));
 });
 one('#lookup-example').addEventListener('click', () => {
+  clearFieldError(lookupCpf, lookupCpfError);
   lookupCpf.value = cpfMask(demoCpf);
   lookupCpf.setCustomValidity('');
 });
-one('#ref-form').addEventListener('submit', event => {
-  event.preventDefault();
-  const cpf = digits(one('#cpf').value);
-  const names = one('#nome').value.trim().split(/\s+/);
-  const phone = digits(one('#telefone').value);
-  if (!check(one('#cpf'), validCpf(cpf), 'Confira os 11 dígitos do CPF.')) return;
-  if (!check(one('#nome'), names.length >= 2 && names.every(word => /^\p{L}[\p{L}\p{M}’'-]*$/u.test(word)), 'Informe nome e sobrenome.')) return;
-  if (!check(one('#telefone'), /^[1-9]\d(?:[2-5]\d{7}|9\d{8})$/.test(phone), 'Informe um telefone com DDD.')) return;
+
+function setSendPending(pending) {
+  referralForm.setAttribute('aria-busy', String(pending));
+  for (const control of referralForm.elements) control.disabled = pending;
+  sendSpinner.hidden = !pending;
+  sendLabel.textContent = pending ? 'Enviando…' : 'Enviar indicação';
+  sendStatus.textContent = pending ? 'Enviando indicação.' : '';
+}
+
+async function registerDemoReferral(cpf, firstName, lastDigits, simulateFailure) {
+  // A prévia simula o tempo de resposta do cadastro e do CMS.
+  await new Promise(resolve => setTimeout(resolve, 900));
+  const referrals = examples.get(cpf);
+  if (!referrals) return 'cpf-not-found';
+  if (simulateFailure) return 'save-error';
+
   const now = new Date();
   const date = [now.getFullYear(), String(now.getMonth()+1).padStart(2,'0'), String(now.getDate()).padStart(2,'0')].join('-');
-  const rows = examples.get(cpf) || [];
-  rows.unshift({ name: names[0], last: phone.slice(-2), date, status: 'Indicação recebida' });
-  examples.set(cpf, rows);
+  referrals.unshift({ name: firstName, last: lastDigits, date, status: 'Indicação recebida' });
+  return 'saved';
+}
+
+referralForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  if (sendButton.disabled) return;
+  clearFieldError(referrerCpf, cpfError);
+  saveError.textContent = '';
+  const cpf = digits(referrerCpf.value);
+  const names = one('#nome').value.trim().split(/\s+/);
+  const phone = digits(one('#telefone').value);
+  if (!check(referrerCpf, validCpf(cpf), 'Confira os 11 dígitos do CPF.')) return;
+  if (!check(one('#nome'), names.length >= 2 && names.every(word => /^\p{L}[\p{L}\p{M}’'-]*$/u.test(word)), 'Informe nome e sobrenome.')) return;
+  if (!check(one('#telefone'), /^[1-9]\d(?:[2-5]\d{7}|9\d{8})$/.test(phone), 'Informe um telefone com DDD.')) return;
+
+  const simulateFailure = event.submitter?.id === 'simulate-save-error';
+  setSendPending(true);
+  const result = await registerDemoReferral(cpf, names[0], phone.slice(-2), simulateFailure)
+    .catch(() => 'save-error')
+    .finally(() => setSendPending(false));
+
+  if (result === 'cpf-not-found') {
+    showFieldError(referrerCpf, cpfError, missingCpfMessage);
+    return;
+  }
+  if (result === 'save-error') {
+    saveError.textContent = 'Ocorreu um erro ao fazer a indicação. Por favor tente novamente.';
+    sendButton.focus({ preventScroll: true });
+    return;
+  }
   lastReferrer = cpf;
-  event.target.reset();
+  referralForm.reset();
   showPane(one('.form-box'), 'confirmacao');
   one('#confirmacao h3').focus({ preventScroll: true });
 });
@@ -173,6 +240,10 @@ one('#lookup-form').addEventListener('submit', event => {
   event.preventDefault();
   const cpf = digits(lookupCpf.value);
   if (!check(lookupCpf, validCpf(cpf), 'Confira os 11 dígitos do CPF.')) return;
+  if (!examples.has(cpf)) {
+    showFieldError(lookupCpf, lookupCpfError, missingCpfMessage);
+    return;
+  }
   lookup = cpf;
   showPane(trackingDialog, 'codigo');
   codeInput.focus();
@@ -204,7 +275,12 @@ function renderRows(rows) {
 }
 codeForm.addEventListener('submit', event => {
   event.preventDefault();
-  if (!lookup || !check(codeInput, codeInput.value === '246810', 'Use o código de exemplo 246810.')) return;
+  if (!lookup) return;
+  if (codeInput.value !== '246810') {
+    showFieldError(codeInput, codeError, 'Código inválido. Confira o código digitado e tente novamente.');
+    return;
+  }
+  clearFieldError(codeInput, codeError);
   renderRows(examples.get(lookup) || []);
   codeForm.reset();
   showPane(trackingDialog, 'lista');

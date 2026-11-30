@@ -1,0 +1,13 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Administração local | Indique e Ganhe</title><link rel="icon" href="./assets/mais.svg"><link rel="stylesheet" href="./assets/pagina.css"><link rel="stylesheet" href="./assets/editor.css"><script defer src="./assets/conteudo.js"></script><script defer src="./assets/editor.js"></script></head>
+<body><header class="top"><div class="wrap bar"><a class="brand" href="./index.html"><img src="./assets/mais.svg" width="108" height="40" alt="Mais Assistencial"></a><a class="tracking" href="./index.html">Voltar à campanha</a></div></header>
+<main class="editor wrap"><p class="eyebrow">Indique e Ganhe</p><h1>Administração local<span class="pink">.</span></h1><p>Edite a prévia da campanha neste navegador. As alterações ficam salvas neste dispositivo.</p>
+<form id="editor-form"><fieldset><legend>Apresentação</legend><label for="intro">Texto da abertura</label><textarea id="intro" required rows="3"></textarea>
+<label for="image">Fotografia de abertura</label><input id="image" type="file" accept="image/webp,image/jpeg,image/png"><small id="image-summary"></small>
+<label for="imageAlt">Descrição da fotografia para leitores de tela</label><input id="imageAlt" maxlength="200">
+<label for="video">Vídeo explicativo</label><input id="video" type="file" accept="video/mp4,video/webm"><small id="video-summary"></small></fieldset>
+<fieldset><legend>Benefícios</legend><label for="benefitsIntro">Introdução</label><textarea id="benefitsIntro" rows="2" required></textarea>
+<label for="discountTitle">Título do primeiro benefício</label><input id="discountTitle" required><label for="discountText">Descrição</label><textarea id="discountText" rows="2" required></textarea>
+<label for="prizeTitle">Título do segundo benefício</label><input id="prizeTitle" required><label for="prizeText">Descrição</label><textarea id="prizeText" rows="2" required></textarea>
+<label for="extraBenefitTitle">Título do terceiro benefício</label><input id="extraBenefitTitle" required><label for="extraBenefitText">Descrição</label><textarea id="extraBenefitText" rows="2" required></textarea></fieldset>
+<fieldset><legend>Regulamento e privacidade</legend><label for="rules">Condições de participação</label><textarea id="rules" rows="4" required></textarea><label for="privacy">Aviso de privacidade</label><textarea id="privacy" rows="4" required></textarea></fieldset>
+<div class="save"><button id="save" class="btn primary" disabled>Salvar alterações</button><a href="./index.html" class="underline">Ver campanha</a></div><p id="message" role="status" aria-live="polite"></p></form></main></body></html>

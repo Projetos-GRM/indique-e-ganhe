@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "dist",
+  "cleanUrls": false,
+  "trailingSlash": true,
+  "rewrites": [
+    { "source": "/indique/", "destination": "/index.html" },
+    { "source": "/indique/index.html", "destination": "/index.html" },
+    { "source": "/indique/administracao.html", "destination": "/administracao.html" },
+    { "source": "/indique/assets/:file", "destination": "/assets/:file" }
+  ]
+}
